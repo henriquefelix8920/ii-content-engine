@@ -18,9 +18,9 @@
 
 ---
 
-II Content Engine turns plain-English prompts into publish-ready videos and carousels for TikTok, Instagram, and X. Open the repo in [Claude Code](https://claude.ai) or [Codex](https://openai.com/codex), describe what you want, and the agent handles research, template selection, asset generation, captioning, and scheduled posting.
+II Content Engine turns plain-English prompts into publish-ready videos and carousels for TikTok, Instagram, and X. Use the browser dashboard to generate carousel scripts, slide images, captions, and previews with OpenAI. The existing video pipeline remains powered by Grok/xAI.
 
-Everything is **template-first** — your ideas become reusable formats, not throwaway prompts. The existing video pipeline and default image path use **Grok** (API key or browser session). The carousel renderer also has an **OpenAI Images API** provider for slide images. Approved assets flow into a scheduling queue that posts on your behalf.
+Everything is **template-first** — your ideas become reusable formats, not throwaway prompts. The browser dashboard uses OpenAI Responses API for carousel copy and the OpenAI Images API for slide visuals. The original video pipeline still uses **Grok/xAI** for video clips. Approved assets can flow into the scheduling queue.
 
 ## Example
 
@@ -116,6 +116,18 @@ The repo now also has a higher-level video workflow CLI for `prepare`, `render`,
 For continuity-sensitive story videos, the default chain is:
 
 `hero portrait -> reference sheet -> portrait scene-start frame -> clip -> stitched final`
+
+## Browser Dashboard
+
+On a Chromebook, create a GitHub Codespace from the `setup/codespaces-chromebook` branch and run:
+
+```bash
+npm start
+```
+
+Open the forwarded port **3000**. The browser dashboard asks for a topic and creates the content artifact, images, text overlays, caption, and HTML preview using OpenAI. See [the Chromebook setup guide](docs/CODESPACES_CHROMEBOOK.md).
+
+The dashboard is currently for carousels. The video pipeline still uses the existing Grok/xAI generation path.
 
 ## OpenAI Image Provider (Carousels)
 

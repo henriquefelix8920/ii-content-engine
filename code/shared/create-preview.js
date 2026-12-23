@@ -5,6 +5,15 @@
 import fs from 'fs';
 import path from 'path';
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Generate HTML preview page for a slideshow
  */
@@ -16,20 +25,20 @@ export function createPreviewHTML(outputFolder, content, slides) {
         <img src="data:image/jpeg;base64,${imageBase64}" alt="Slide ${i + 1}">
         <div class="slide-info">
           <span class="slide-number">${i + 1}</span>
-          <span class="slide-text">${slide.text_overlay}</span>
+          <span class="slide-text">${escapeHtml(slide.text_overlay)}</span>
         </div>
       </div>
     `;
   }).join('\n');
 
-  const hashtagsHTML = content.hashtags.map(h => `<span class="hashtag">#${h}</span>`).join(' ');
+  const hashtagsHTML = content.hashtags.map(h => `<span class="hashtag">#${escapeHtml(h)}</span>`).join(' ');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TikTok Preview: ${content.topic}</title>
+  <title>TikTok Preview: ${escapeHtml(content.topic)}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -595,7 +604,7 @@ export function createPreviewHTML(outputFolder, content, slides) {
 <body>
   <div class="container">
     <header>
-      <h1>${content.topic}</h1>
+      <h1>${escapeHtml(content.topic)}</h1>
       <p>TikTok Slideshow Preview</p>
     </header>
 
@@ -644,7 +653,7 @@ export function createPreviewHTML(outputFolder, content, slides) {
               <!-- Bottom caption area -->
               <div class="tiktok-bottom">
                 <div class="tiktok-username">@yourbrand</div>
-                <div class="tiktok-caption">${content.caption.substring(0, 80)}...</div>
+                <div class="tiktok-caption">${escapeHtml(content.caption.substring(0, 80))}...</div>
                 <div class="tiktok-music">
                   <span class="tiktok-music-icon">🎵</span>
                   <span class="tiktok-music-text">Original sound - generated content</span>
@@ -710,7 +719,7 @@ export function createPreviewHTML(outputFolder, content, slides) {
 
         <div class="caption-section">
           <h2>Caption</h2>
-          <div class="caption-text" id="caption-text">${content.caption}</div>
+          <div class="caption-text" id="caption-text">${escapeHtml(content.caption)}</div>
           <div class="hashtags">${hashtagsHTML}</div>
 
           <div class="action-buttons">

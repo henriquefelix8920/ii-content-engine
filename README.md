@@ -131,6 +131,12 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for the full setup guide.
 
 For Dockerized posting/generation on hosts where `docker compose build` is missing `buildx`, use `npm run docker:build`. It builds both local images and falls back to direct `docker build` when needed.
 
+## Run on a Chromebook (no local installation)
+
+This repository includes a GitHub Codespaces development container for Chromebook users. Open the repository on the `setup/codespaces-chromebook` branch, choose **Code → Codespaces → Create codespace**, and follow [the Chromebook setup guide](docs/CODESPACES_CHROMEBOOK.md). Node.js, Python, FFmpeg, Chromium, and Playwright run in the cloud.
+
+Note: this configures the remote development environment. The project still uses xAI/Grok for its existing image/video-generation path; an OpenAI API key requires a separate provider integration.
+
 ## Documentation
 
 - [Installation Guide](docs/INSTALLATION.md)

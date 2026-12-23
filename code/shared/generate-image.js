@@ -1,5 +1,5 @@
 /**
- * Image generation uses Grok first and falls back to Grok browser automation.
+ * Image generation supports OpenAI Images API and Grok API with browser fallback.
  */
 
 import fs from 'fs';

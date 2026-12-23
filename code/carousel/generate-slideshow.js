@@ -472,10 +472,12 @@ async function generateSlideshowV2(argv = process.argv.slice(2)) {
       outputName: cliArgs.outputName,
       researchFile: cliArgs.researchFile,
     });
-    const normalizedCaption = buildCarouselCaption({
-      content,
-      template: resolvedTemplate.template,
-    });
+    const normalizedCaption = cliArgs.imageModel === IMAGE_MODELS.openai
+      ? { caption: content.caption, hashtags: content.hashtags }
+      : buildCarouselCaption({
+        content,
+        template: resolvedTemplate.template,
+      });
     content.caption = normalizedCaption.caption;
     content.hashtags = normalizedCaption.hashtags;
 

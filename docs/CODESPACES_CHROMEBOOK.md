@@ -10,6 +10,20 @@ This setup runs the project's Linux, Node.js, Python, FFmpeg, Chromium, and Play
 4. Wait for the first container build to finish. The build uses the existing `Dockerfile.generate`.
 5. Use the integrated terminal in the browser.
 
+## Start the browser dashboard
+
+1. Add a GitHub Codespaces secret named `OPENAI_API_KEY` and grant access to `henriquefelix8920/ii-content-engine`. See [GitHub's Codespaces secrets guide](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces).
+2. Create or restart the Codespace after adding the secret so it is injected into the environment.
+3. In the browser-based terminal, run:
+
+```bash
+npm start
+```
+
+4. In the **Ports** tab, open port **3000**. Keep the port visibility set to **Private**.
+
+The dashboard creates carousel scripts with the OpenAI Responses API, creates each slide with the OpenAI Images API, adds the text overlays, and presents a preview and downloadable slides. API generation uses your OpenAI API billing/credits.
+
 ## Verify the environment
 
 Run:

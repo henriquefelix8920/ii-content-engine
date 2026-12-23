@@ -4,7 +4,7 @@
  * Workflow:
  * 1. Agent prepares a saved carousel research/content artifact
  * 2. Renderer loads that artifact
- * 3. Grok generates images only
+ * 3. The configured image provider generates slide images
  * 4. Text overlays are applied and output is saved
  */
 

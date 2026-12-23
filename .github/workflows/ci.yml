@@ -33,7 +33,11 @@ jobs:
           node --check code/carousel/generate-slideshow.js
           node --check code/cli/api-spend-report.js
           node --check code/test-openai-image.js
+          node --check code/carousel/create-research-artifact.js
+          node --check code/shared/create-preview.js
+          node --check code/web/server.js
           python3 -m json.tool .devcontainer/devcontainer.json > /dev/null
+          python3 -m json.tool prompts/carousel-templates.json > /dev/null
 
       - name: Create .env from example
         run: cp .env.example .env

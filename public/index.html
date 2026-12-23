@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>II Content Engine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101014;
+      color: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: #303039;
+      --surface: #19191f;
+      --accent: #b8f36b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top right, #25311c 0, #101014 34rem); }
+    .shell { max-width: 1050px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 44px; }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 750; letter-spacing: -.04em; font-size: 20px; }
+    .logo { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: var(--accent); color: #14200c; font-size: 21px; font-weight: 900; }
+    .connection { border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--muted); font-size: 12px; }
+    .connection.ready { color: var(--accent); border-color: #4b6335; }
+    .intro { max-width: 720px; margin-bottom: 28px; }
+    h1 { margin: 0 0 12px; font-size: clamp(34px, 6vw, 54px); line-height: 1.02; letter-spacing: -.055em; }
+    .intro p { color: var(--muted); line-height: 1.7; font-size: 16px; margin: 0; }
+    .panel { background: rgba(25,25,31,.92); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 4vw, 30px); box-shadow: 0 24px 90px rgba(0,0,0,.2); }
+    form { display: grid; gap: 18px; }
+    .field { display: grid; gap: 8px; }
+    label { font-size: 13px; color: #e4e4e7; font-weight: 650; }
+    input, textarea, select { width: 100%; color: #fafafa; background: #111116; border: 1px solid #3a3a45; border-radius: 12px; padding: 13px 14px; font: inherit; outline: none; }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,243,107,.12); }
+    .sub { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .button { border: 0; cursor: pointer; border-radius: 12px; background: var(--accent); color: #14200c; font-weight: 800; font-size: 15px; padding: 15px 20px; transition: transform .15s, opacity .15s; }
+    .button:hover { transform: translateY(-1px); }
+    .button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+    .notice { padding: 13px 15px; border: 1px solid #454552; border-radius: 12px; background: #14141a; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .notice strong { color: #f4f4f5; }
+    .notice a { color: var(--accent); }
+    .status { display: none; margin-top: 22px; padding: 18px; border-radius: 16px; background: #121218; border: 1px solid var(--line); }
+    .status.visible { display: block; }
+    .status-title { display: flex; gap: 10px; align-items: center; font-weight: 750; margin-bottom: 8px; }
+    .spinner { width: 17px; height: 17px; border: 2px solid #51515c; border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status-message { font-size: 13px; color: var(--muted); }
+    .progress { height: 5px; background: #303039; overflow: hidden; border-radius: 99px; margin-top: 14px; }
+    .progress span { display: block; height: 100%; width: 18%; background: var(--accent); border-radius: inherit; transition: width .4s ease; }
+    .result { display: none; margin-top: 24px; }
+    .result.visible { display: block; }
+    .result-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .result h2 { font-size: 23px; letter-spacing: -.03em; margin: 0 0 6px; }
+    .result p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .link { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #4b6335; color: var(--accent); border-radius: 11px; padding: 10px 13px; text-decoration: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .slide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px,1fr)); gap: 12px; margin: 18px 0; }
+    .slide-grid img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #222; }
+    .caption { background: #14141a; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 18px; }
+    .caption h3 { font-size: 13px; margin: 0 0 10px; }
+    .caption p { white-space: pre-wrap; color: #dddde3; font-size: 13px; }
+    .copy { margin-top: 10px; background: #2b2b33; border: 1px solid #464650; color: #fff; border-radius: 9px; padding: 9px 12px; cursor: pointer; }
+    .preview { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 16px; background: #09090b; margin-top: 22px; }
+    footer { margin-top: 24px; color: #71717a; font-size: 12px; line-height: 1.6; }
+    @media (max-width: 650px) {
+      .shell { padding: 20px 14px 44px; }
+      header { margin-bottom: 34px; align-items: start; }
+      .two { grid-template-columns: 1fr; }
+      .result-head { flex-direction: column; }
+      .preview { height: 520px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="logo">II</div><span>Content Engine</span></div>
+      <div class="connection" id="connection">Conectando à OpenAI…</div>
+    </header>
+
+    <section class="intro">
+      <h1>Transforme uma ideia em um carrossel.</h1>
+      <p>Escreva o assunto. A OpenAI cria o roteiro, os textos e as imagens. O motor monta os slides e prepara uma prévia para revisar antes de publicar.</p>
+    </section>
+
+    <section class="panel">
+      <form id="generate-form">
+        <div class="field">
+          <label for="topic">Sobre o que vamos criar?</label>
+          <textarea id="topic" name="topic" maxlength="500" required placeholder="Ex.: 7 erros que fazem uma pequena empresa perder clientes no Instagram"></textarea>
+          <div class="sub">Quanto mais específico o tema, melhor o resultado. Até 500 caracteres.</div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="template">Formato do carrossel</label>
+            <select id="template" name="template"></select>
+          </div>
+          <div class="field">
+            <label for="language">Idioma dos textos</label>
+            <select id="language" name="language">
+              <option>Português brasileiro</option>
+              <option>English</option>
+              <option>Español</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <label for="quality">Qualidade das imagens</label>
+            <select id="quality" name="quality">
+              <option value="low">Baixa — menor custo</option>
+              <option value="medium" selected>Média — recomendada</option>
+              <option value="high">Alta — mais detalhada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="output-name">Nome do projeto (opcional)</label>
+            <input id="output-name" name="outputName" maxlength="50" placeholder="meu-primeiro-carrossel">
+          </div>
+        </div>
+
+        <div class="notice">
+          <strong>Antes de gerar:</strong> o processo cria um roteiro e uma imagem por slide usando sua API OpenAI. Isso consome créditos da API. Comece com qualidade baixa ou média para testar.
+        </div>
+
+        <button class="button" id="submit-button" type="submit" disabled>Conectar à OpenAI para começar</button>
+      </form>
+
+      <div class="status" id="status" aria-live="polite">
+        <div class="status-title"><span class="spinner" id="spinner"></span><span id="status-title">Preparando</span></div>
+        <div class="status-message" id="status-message"></div>
+        <div class="progress"><span id="progress-bar"></span></div>
+      </div>
+
+      <section class="result" id="result">
+        <div class="result-head">
+          <div>
+            <h2 id="result-title">Carrossel pronto</h2>
+            <p id="result-description"></p>
+          </div>
+          <a class="link" id="preview-link" href="#" target="_blank" rel="noopener">Abrir prévia completa ↗</a>
+        </div>
+        <div class="slide-grid" id="slide-grid"></div>
+        <div class="caption">
+          <h3>Legenda sugerida</h3>
+          <p id="caption-text"></p>
+          <button class="copy" id="copy-caption" type="button">Copiar legenda e hashtags</button>
+        </div>
+        <iframe class="preview" id="preview-frame" title="Prévia do carrossel"></iframe>
+      </section>
+    </section>
+
+    <footer>
+      Nesta primeira versão, a geração de carrosséis usa OpenAI. A geração de vídeos ainda será integrada separadamente. Revise informações e imagens antes de publicar.
+    </footer>
+  </main>
+
+  <script>
+    const connection = document.getElementById('connection');
+    const form = document.getElementById('generate-form');
+    const submitButton = document.getElementById('submit-button');
+    const statusPanel = document.getElementById('status');
+    const statusTitle = document.getElementById('status-title');
+    const statusMessage = document.getElementById('status-message');
+    const progressBar = document.getElementById('progress-bar');
+    const resultPanel = document.getElementById('result');
+    const templateSelect = document.getElementById('template');
+    let captionForCopy = '';
+
+    async function loadInitialState() {
+      try {
+        const [healthResponse, templateResponse] = await Promise.all([
+          fetch('/api/health'),
+          fetch('/api/templates'),
+        ]);
+        const health = await healthResponse.json();
+        const templateData = await templateResponse.json();
+
+        templateSelect.replaceChildren();
+        for (const template of templateData.templates || []) {
+          const option = document.createElement('option');
+          option.value = template.id;
+          option.textContent = `${template.label} · ${template.slideCount} slides`;
+          templateSelect.appendChild(option);
+        }
+
+        if (health.openAiConfigured) {
+          connection.textContent = 'OpenAI conectada';
+          connection.classList.add('ready');
+          submitButton.disabled = false;
+          submitButton.textContent = 'Criar meu carrossel';
+        } else {
+          connection.textContent = 'Chave OpenAI pendente';
+          submitButton.disabled = true;
+          submitButton.textContent = 'Configure OPENAI_API_KEY no Codespaces';
+          showStatus(
+            'Falta configurar a chave',
+            'Abra as configurações de Codespaces Secrets no GitHub, adicione OPENAI_API_KEY e reinicie este Codespace.',
+            'error'
+          );
+        }
+
+        if (!templateSelect.options.length) {
+          throw new Error('Nenhum modelo de carrossel foi encontrado.');
+        }
+      } catch (error) {
+        connection.textContent = 'Erro de conexão';
+        submitButton.disabled = true;
+        showStatus('Não foi possível carregar a aplicação', error.message, 'error');
+      }
+    }
+
+    function showStatus(title, message, state = 'running') {
+      statusPanel.classList.add('visible');
+      statusTitle.textContent = title;
+      statusMessage.textContent = message;
+      document.getElementById('spinner').style.display = state === 'running' ? 'block' : 'none';
+      progressBar.style.width = state === 'completed' ? '100%' : state === 'error' ? '100%' : '55%';
+    }
+
+    function showResult(result) {
+      resultPanel.classList.add('visible');
+      document.getElementById('result-title').textContent = result.topic || 'Carrossel pronto';
+      document.getElementById('result-description').textContent = `${result.slideCount} slides gerados. Abra a prévia para conferir o conjunto.`;
+      document.getElementById('preview-link').href = result.previewUrl;
+      document.getElementById('preview-frame').src = result.previewUrl;
+
+      const grid = document.getElementById('slide-grid');
+      grid.replaceChildren();
+      for (const slide of result.slides || []) {
+        const image = document.createElement('img');
+        image.src = slide.url;
+        image.alt = `Slide ${slide.number}`;
+        image.loading = 'lazy';
+        grid.appendChild(image);
+      }
+
+      captionForCopy = [result.caption || '', (result.hashtags || []).map((tag) => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
+      document.getElementById('caption-text').textContent = captionForCopy;
+    }
+
+    async function waitForJob(jobId) {
+      let pollCount = 0;
+      while (true) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar a geração.');
+        const job = payload.job;
+
+        if (job.status === 'completed') {
+          showStatus(job.stage, job.message, 'completed');
+          showResult(job.result);
+          return;
+        }
+        if (job.status === 'failed') {
+          throw new Error(job.error || job.message || 'A geração falhou.');
+        }
+
+        pollCount += 1;
+        showStatus(job.stage, job.message || 'O processo continua em andamento.');
+        progressBar.style.width = `${Math.min(80, 20 + pollCount * 2)}%`;
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      resultPanel.classList.remove('visible');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Criando…';
+      showStatus('Enviando solicitação', 'Preparando o roteiro e as imagens.');
+
+      const payload = {
+        topic: document.getElementById('topic').value,
+        templateId: templateSelect.value,
+        language: document.getElementById('language').value,
+        quality: document.getElementById('quality').value,
+        outputName: document.getElementById('output-name').value,
+      };
+
+      try {
+        const response = await fetch('/api/carousels', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Não foi possível iniciar a criação.');
+        await waitForJob(data.job.id);
+      } catch (error) {
+        showStatus('Não foi possível concluir', error.message, 'error');
+      } finally {
+        submitButton.disabled = !connection.classList.contains('ready');
+        submitButton.textContent = 'Criar meu carrossel';
+      }
+    });
+
+    document.getElementById('copy-caption').addEventListener('click', async () => {
+      if (!captionForCopy) return;
+      try {
+        await navigator.clipboard.writeText(captionForCopy);
+        document.getElementById('copy-caption').textContent = 'Copiado!';
+      } catch {
+        document.getElementById('copy-caption').textContent = 'Não foi possível copiar';
+      }
+    });
+
+    loadInitialState();
+  </script>
+</body>
+</html>

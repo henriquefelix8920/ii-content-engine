@@ -1,3 +1,40 @@
 {
-  "templates": []
+  "defaults": {
+    "slide_count": 7,
+    "pair_count": 1,
+    "image_style": "Editorial, photorealistic social-media visuals with strong composition and one clear subject.",
+    "overlay_style": "Large, bold, high-contrast white text with a dark outline; short Portuguese phrases."
+  },
+  "templates": [
+    {
+      "id": "how-to-tutorial",
+      "label": "Tutorial passo a passo",
+      "description": "Um carrossel didático com promessa, materiais, etapas e resultado final.",
+      "structure_type": "tutorial",
+      "slide_count": 7,
+      "pair_count": 1,
+      "image_style": "Photorealistic editorial how-to images, consistent setting, one clear action per slide, vertical 9:16.",
+      "overlay_style": "Short, sentence-case action labels; high contrast; 2–7 words."
+    },
+    {
+      "id": "comparison-list",
+      "label": "Lista e comparação",
+      "description": "Uma comparação visual com critérios claros, exemplos e conclusão.",
+      "structure_type": "comparison",
+      "slide_count": 7,
+      "pair_count": 3,
+      "image_style": "Polished editorial comparison visuals, clear differences between items, cohesive art direction, vertical 9:16.",
+      "overlay_style": "Short labels that make the comparison obvious at a glance."
+    },
+    {
+      "id": "single-topic-breakdown",
+      "label": "Explicação de um tema",
+      "description": "Uma ideia explicada em partes curtas, com resumo e chamada para ação.",
+      "structure_type": "breakdown",
+      "slide_count": 7,
+      "pair_count": 1,
+      "image_style": "Cohesive editorial educational visuals, visual metaphors, uncluttered backgrounds, vertical 9:16.",
+      "overlay_style": "One memorable takeaway per slide; large, readable, concise text."
+    }
+  ]
 }

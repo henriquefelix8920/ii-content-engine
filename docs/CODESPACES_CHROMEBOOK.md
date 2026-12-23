@@ -42,16 +42,10 @@ The repository's dependencies are installed in the Codespace. The Chromebook onl
 
 - Keep API keys in Codespaces secrets or environment variables. Never commit a real key to `.env`, source files, or Git.
 - The carousel renderer now supports OpenAI Images API for slide images and reference-image edits. Set `OPENAI_API_KEY` as a Codespaces secret and choose `IMAGE_PROVIDER=openai` or pass `--image-model openai`. Existing generated video clips still use the xAI/Grok provider.
-- The current Docker image is a generation environment, not a browser-based content dashboard. This Codespaces setup establishes a remote terminal first. A web interface can be added as a later step.
+- The browser dashboard is available for carousel creation. Video generation and the more advanced video workflow remain CLI-based and continue to use the existing Grok/xAI provider.
 - Media files and generated artifacts are stored in the Codespace workspace under `output/`. Download important results or push suitable non-secret artifacts to durable storage before deleting the Codespace.
 - Codespaces usage is subject to the account's included quota and billing settings.
 
 ## Start here
 
-After the environment has finished building, run:
-
-```bash
-node code/cli/video.js --list-templates
-```
-
-Then use the CLI help or the project's workflow documentation to prepare a generation run. Do not start an actual image/video generation until the intended provider API key is configured.
+After the environment has finished building and `OPENAI_API_KEY` is available, start the dashboard with `npm start`. To list the carousel templates from the terminal, run `npm run carousel:templates`.

@@ -27,7 +27,7 @@ The repository's dependencies are installed in the Codespace. The Chromebook onl
 ## Important notes
 
 - Keep API keys in Codespaces secrets or environment variables. Never commit a real key to `.env`, source files, or Git.
-- The current project generation code uses the xAI/Grok API for images and videos. An OpenAI API key is not a drop-in replacement; OpenAI support must be added to the generation adapter separately.
+- The carousel renderer now supports OpenAI Images API for slide images and reference-image edits. Set `OPENAI_API_KEY` as a Codespaces secret and choose `IMAGE_PROVIDER=openai` or pass `--image-model openai`. Existing generated video clips still use the xAI/Grok provider.
 - The current Docker image is a generation environment, not a browser-based content dashboard. This Codespaces setup establishes a remote terminal first. A web interface can be added as a later step.
 - Media files and generated artifacts are stored in the Codespace workspace under `output/`. Download important results or push suitable non-secret artifacts to durable storage before deleting the Codespace.
 - Codespaces usage is subject to the account's included quota and billing settings.

@@ -107,8 +107,10 @@ async function runCarouselJob(job, options) {
       language: options.language,
     });
 
+    const aiImageCount = generated.artifact.content.slides
+      .filter((slide) => slide.slide_type !== 'cta').length;
     job.stage = 'Gerando imagens e montando slides';
-    job.message = `O roteiro está pronto. A OpenAI agora vai gerar ${generated.template.slide_count || 7} imagens.`;
+    job.message = `O roteiro está pronto. A OpenAI vai gerar ${aiImageCount} imagens; o slide final de CTA usa um fundo criado pelo próprio motor.`;
     job.updatedAt = Date.now();
 
     await generateSlideshowV2([

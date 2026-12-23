@@ -10,6 +10,7 @@ import sharp from 'sharp';
 import { AUTH_DIR, ROOT_DIR, TEMP_DIR } from '../core/paths.js';
 import {
   assertSpendWithinLimit,
+  estimateOpenAIImageCost,
   estimateXaiImageCost,
   recordApiSpend,
 } from './api-spend-tracker.js';
@@ -26,7 +27,8 @@ const DEFAULT_X_COOKIES_PATH = path.join(ROOT_DIR, 'cookies', 'x_cookies.json');
 const DEFAULT_BROWSER_IMAGE_DOWNLOAD_DIR = path.join(TEMP_DIR, 'grok-images');
 
 export const IMAGE_MODELS = {
-  grok: 'grok'
+  grok: 'grok',
+  openai: 'openai',
 };
 
 function envFlagEnabled(value) {
@@ -403,6 +405,105 @@ async function generateImageWithGrok(apiKey, prompt, options = {}, retryCount = 
   return data.data[0].url;
 }
 
+async function generateImageWithOpenAI(apiKey, prompt, options = {}) {
+  const model = options.openaiModel || process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare';
+  const quality = options.quality || process.env.OPENAI_IMAGE_QUALITY || 'medium';
+  const aspectRatio = String(options.aspectRatio || '9:16');
+  const ratioParts = aspectRatio.match(/^(\d+)\s*:\s*(\d+)$/);
+  const ratioWidth = ratioParts ? Number(ratioParts[1]) : 9;
+  const ratioHeight = ratioParts ? Number(ratioParts[2]) : 16;
+  const size = options.size || (
+    ratioWidth === ratioHeight ? '1024x1024'
+      : ratioWidth > ratioHeight ? '1536x1024'
+        : '1024x1536'
+  );
+
+  const referenceImages = normalizeReferenceImages(options.referenceImages || options.referenceImage);
+  const hasReferenceImages = referenceImages.length > 0;
+  const endpoint = hasReferenceImages
+    ? 'https://api.openai.com/v1/images/edits'
+    : 'https://api.openai.com/v1/images/generations';
+
+  const body = {
+    model,
+    prompt,
+    n: 1,
+    size,
+    quality,
+    output_format: 'png',
+  };
+
+  if (hasReferenceImages) {
+    body.images = referenceImages.map((referenceImage) => ({
+      image_url: `data:${referenceImage.mimeType};base64,${referenceImage.buffer.toString('base64')}`,
+    }));
+  }
+
+  const reserveUsd = Number(process.env.OPENAI_IMAGE_SPEND_RESERVE_USD || 0);
+  if (!Number.isFinite(reserveUsd) || reserveUsd < 0) {
+    throw new Error('OPENAI_IMAGE_SPEND_RESERVE_USD must be a non-negative number.');
+  }
+  assertSpendWithinLimit({
+    provider: 'openai',
+    operation: hasReferenceImages ? 'images.edit' : 'images.generate',
+    model,
+    projectedCostUsd: reserveUsd,
+  });
+
+  console.log(`Starting OpenAI image ${hasReferenceImages ? 'edit' : 'generation'} (${model}, ${size}, ${quality})...`);
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json().catch(async () => ({
+    error: { message: await response.text().catch(() => 'Unknown OpenAI API error') },
+  }));
+
+  if (!response.ok) {
+    const message = data?.error?.message || JSON.stringify(data);
+    throw new Error(`OpenAI Images API error: ${response.status} - ${message}`);
+  }
+
+  const imageBase64 = data?.data?.[0]?.b64_json;
+  if (!imageBase64) {
+    throw new Error('OpenAI Images API returned no base64 image in data[0].b64_json.');
+  }
+
+  const usage = data.usage || {};
+  const actualCostUsd = estimateOpenAIImageCost({ model: data.model || model, usage });
+  recordApiSpend({
+    provider: 'openai',
+    operation: hasReferenceImages ? 'images.edit' : 'images.generate',
+    model: data.model || model,
+    costUsd: actualCostUsd ?? 0,
+    estimatedCostUsd: actualCostUsd,
+    metadata: {
+      size,
+      quality,
+      input_tokens: Number(usage.input_tokens) || 0,
+      input_text_tokens: Number(usage.input_tokens_details?.text_tokens) || 0,
+      input_image_tokens: Number(usage.input_tokens_details?.image_tokens) || 0,
+      output_tokens: Number(usage.output_tokens) || 0,
+      output_image_tokens: Number(usage.output_tokens_details?.image_tokens) || 0,
+      input_image_count: referenceImages.length,
+      endpoint,
+    },
+  });
+
+  const outDir = options.outDir || path.join(TEMP_DIR, 'openai-images');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outputPath = path.join(outDir, `openai-${Date.now()}-${process.pid}.png`);
+  fs.writeFileSync(outputPath, Buffer.from(imageBase64, 'base64'));
+  console.log(`OpenAI image generation complete: ${outputPath}`);
+  return outputPath;
+}
+
 function resolveGrokWebSessionPath() {
   const candidates = [
     process.env.GROK_WEB_COOKIES_PATH,
@@ -520,8 +621,8 @@ function generateImageViaBrowser(prompt, options = {}) {
 export async function generateImage(tokens, prompt, options = {}) {
   const { model = IMAGE_MODELS.grok } = options;
 
-  if (model !== IMAGE_MODELS.grok) {
-    throw new Error(`Unsupported image model "${model}". Only "grok" is supported.`);
+  if (![IMAGE_MODELS.grok, IMAGE_MODELS.openai].includes(model)) {
+    throw new Error(`Unsupported image provider "${model}". Supported providers: grok, openai.`);
   }
 
   let cleanPrompt = prompt;
@@ -530,6 +631,14 @@ export async function generateImage(tokens, prompt, options = {}) {
     : ', absolutely no text, no writing, no letters, no words, no labels, no fine print on any surface';
   if (!cleanPrompt.toLowerCase().includes('absolutely no text') && !cleanPrompt.toLowerCase().includes('absolutely no written signage')) {
     cleanPrompt = cleanPrompt + noTextSuffix;
+  }
+
+  if (model === IMAGE_MODELS.openai) {
+    const apiKey = tokens.openaiApiKey || process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error('OPENAI_API_KEY is required when IMAGE_PROVIDER=openai or --image-model openai.');
+    }
+    return generateImageWithOpenAI(apiKey, cleanPrompt, options);
   }
 
   const forceBrowser = isBrowserOverrideEnabled();

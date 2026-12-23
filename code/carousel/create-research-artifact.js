@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   assertSpendWithinLimit,
   estimateOpenAITextCost,
@@ -8,8 +7,6 @@ import {
 } from '../shared/api-spend-tracker.js';
 import { CAROUSELS_DIR, PROMPTS_DIR } from '../core/paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const REGISTRY_PATH = path.join(PROMPTS_DIR, 'carousel-templates.json');
 
 function readTemplateRegistry() {
@@ -153,20 +150,18 @@ function validateArtifact(artifact, slideCount, template, topic) {
   content.template_id = template.id;
   content.template_label = template.label;
   content.topic = topic;
-  content.hashtags = (content.hashtags || []).map((tag) => String(tag).replace(/^#/, '').trim()).filter(Boolean).slice(0, 5);
-  while (content.hashtags.length < 4) {
-    content.hashtags.push('conteudo');
+  const normalizedTags = [];
+  for (const candidate of content.hashtags || []) {
+    const tag = String(candidate).replace(/^#+/, '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    if (tag && tag !== 'pomapp' && !normalizedTags.includes(tag)) {
+      normalizedTags.push(tag.slice(0, 24));
+    }
+    if (normalizedTags.length >= 4) break;
   }
-  if (!content.hashtags.some((tag) => tag.toLowerCase() === 'pomapp')) {
-    content.hashtags.push('pomapp');
-  } else {
-    content.hashtags = content.hashtags.filter((tag) => tag.toLowerCase() !== 'pomapp').slice(0, 4);
-    content.hashtags.push('pomapp');
+  while (normalizedTags.length < 4) {
+    normalizedTags.push(`tema${normalizedTags.length + 1}`);
   }
-
-  if (content.hashtags.length > 5) {
-    content.hashtags = content.hashtags.slice(0, 4).concat('pomapp');
-  }
+  content.hashtags = [...normalizedTags, 'pomapp'];
 
   return artifact;
 }
@@ -278,16 +273,6 @@ export async function generateCarouselResearchArtifact({
     throw new Error(`OpenAI Responses API erro ${response.status}: ${data?.error?.message || responseText.slice(0, 800)}`);
   }
 
-  const outputText = extractOutputText(data);
-  let artifact;
-  try {
-    artifact = JSON.parse(outputText);
-  } catch {
-    throw new Error('A resposta estruturada da OpenAI não pôde ser interpretada como JSON.');
-  }
-
-  artifact = validateArtifact(artifact, slideCount, template, cleanTopic);
-
   const usage = data.usage || {};
   const actualCostUsd = estimateOpenAITextCost({ model: data.model || model, usage });
   recordApiSpend({
@@ -304,6 +289,16 @@ export async function generateCarouselResearchArtifact({
       slide_count: slideCount,
     },
   });
+
+  const outputText = extractOutputText(data);
+  let artifact;
+  try {
+    artifact = JSON.parse(outputText);
+  } catch {
+    throw new Error('A resposta estruturada da OpenAI não pôde ser interpretada como JSON.');
+  }
+
+  artifact = validateArtifact(artifact, slideCount, template, cleanTopic);
 
   const slug = safeSlug(outputName || cleanTopic);
   const outputFolder = path.join(CAROUSELS_DIR, slug);

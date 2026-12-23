@@ -141,6 +141,13 @@ function validateArtifact(artifact, slideCount, template, topic) {
     }
     slide.slide_number = index + 1;
     slide.image_source = 'ai';
+    if (index === 0) {
+      slide.slide_type = 'hook';
+    } else if (index === content.slides.length - 1) {
+      slide.slide_type = 'cta';
+    } else if (slide.slide_type === 'cta') {
+      slide.slide_type = 'key_point';
+    }
   }
 
   content.template_id = template.id;
@@ -215,6 +222,7 @@ export async function generateCarouselResearchArtifact({
     `Descrição do modelo: ${template.description}`,
     `Direção visual: ${template.image_style || registry.defaults?.image_style || 'visual editorial consistente'}`,
     `Direção dos textos: ${template.overlay_style || registry.defaults?.overlay_style || 'textos curtos e legíveis'}`,
+    'O primeiro slide deve ter slide_type exatamente "hook" e o último deve ter slide_type exatamente "cta".',
     'A primeira tela precisa funcionar como gancho e a última como CTA natural.',
     'Cada slide deve apresentar uma única ideia. Use frases de overlay curtas, concretas e fáceis de ler em celular.',
     'Escreva image_prompt em inglês, com descrição visual específica, vertical 9:16, sem palavras ou letras dentro da imagem.',

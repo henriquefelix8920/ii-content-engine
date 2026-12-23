@@ -83,7 +83,7 @@ function buildSchema(slideCount) {
           template_label: { type: 'string' },
           topic: { type: 'string' },
           hook: { type: 'string' },
-          caption: { type: 'string' },
+          caption: { type: 'string', minLength: 2100, maxLength: 2200 },
           hashtags: {
             type: 'array',
             minItems: 5,
@@ -221,7 +221,8 @@ export async function generateCarouselResearchArtifact({
     'Evite dados numéricos, estatísticas, datas, citações ou afirmações específicas que você não possa sustentar.',
     'Nunca invente fontes ou URLs. Deixe research.sources vazio quando não houver fonte real fornecida pelo usuário.',
     'Em assuntos que possam ter mudado recentemente, sinalize a necessidade de checagem humana em research.format_notes.',
-    'Crie uma legenda útil, natural e com palavras-chave do tema. Use exatamente cinco hashtags sem o símbolo #; inclua pomapp como a última.',
+    'Escreva uma legenda natural, específica para este tema e idioma, entre 2100 e 2200 caracteres. Não use frases genéricas nem repita ideias só para preencher espaço.',
+    'Use palavras-chave do tema de forma natural. Use exatamente cinco hashtags sem o símbolo #; inclua pomapp como a última.',
     'Não inclua markdown, comentários nem texto fora do JSON estruturado.',
   ].join('\n');
 

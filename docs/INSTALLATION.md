@@ -97,6 +97,39 @@ Important browser fallback note:
 - Saved Grok/X cookies are only enough if browser submit reaches a real generation job.
 - If Grok opens the `SuperGrok` subscribe modal instead of generating, browser rendering is blocked for that session and the repo should not treat Discover/gallery media as a valid result.
 
+## OpenAI Image Generation (carousel renderer)
+
+The carousel renderer can use the OpenAI Images API instead of Grok for slide images.
+
+1. Add `OPENAI_API_KEY` to GitHub Codespaces Secrets (do not commit it).
+2. Set these Codespaces environment variables or add them to a local, untracked `.env` file:
+
+```bash
+IMAGE_PROVIDER=openai
+OPENAI_IMAGE_MODEL=gpt-image-2.6-flare
+OPENAI_IMAGE_QUALITY=medium
+```
+
+3. Run a single-image connection test. This makes one billable image-generation request:
+
+```bash
+npm run test:openai:image
+```
+
+4. Render a carousel from an existing research artifact:
+
+```bash
+node code/cli/carousel.js --image-model openai --template comparison-list --output-name my-first-carousel --research-file output/carousels/my-first-carousel/research.json
+```
+
+You can also select the provider for a session with `IMAGE_PROVIDER=openai`. Set `OPENAI_SPEND_BUDGET_USD`, `OPENAI_SPEND_CAP_USD`, and optionally `OPENAI_IMAGE_SPEND_RESERVE_USD` to configure spend tracking and a pre-request reserve. Actual API usage is recorded in `output/tracking/api-spend-events.jsonl` and shown by `npm run spend:report`. The reserve is a user-supplied estimate per request, not a guaranteed maximum.
+
+Important scope:
+- This integration handles **carousel image generation and image edits with reference images**.
+- Carousel copy and slide research are still loaded from a saved research artifact; this patch does not yet add an OpenAI research/content-authoring agent or a browser dashboard.
+- The existing video-generation path still depends on Grok/xAI for generated clips and certain video assets. An OpenAI image key does not replace the video provider.
+- GPT Image access may require organization verification in the OpenAI developer dashboard.
+
 ## Automated Posting Auth
 
 Posting automation uses platform cookies, not API tokens.

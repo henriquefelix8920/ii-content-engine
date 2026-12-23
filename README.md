@@ -61,53 +61,29 @@ Example carousel:
 - **Cost tracking** — xAI spend logging, monthly budget warnings, and hard caps for API-backed generation and posting
 - **Scheduled posts** — queue approved content for TikTok, Instagram, and X
 
-## Quick Start
+## Quick Start (Chromebook)
+
+No local installation is needed. Use GitHub Codespaces:
+
+1. Add a Codespaces secret named `OPENAI_API_KEY` and grant access to this repository.
+2. Open the `setup/codespaces-chromebook` branch.
+3. Select **Code → Codespaces → Create codespace**.
+4. In the browser terminal, run:
 
 ```bash
-npm install
-pip install -r requirements.txt
-npx playwright install chromium
-cp .env.example .env
+npm start
 ```
 
-Optionally add your `XAI_API_KEY` to `.env`, or rely on browser-based Grok session reuse.
+5. Open forwarded port **3000** and create a carousel from the dashboard.
 
-If you use an xAI API key, you can also set a soft monthly budget and a hard monthly cap:
+See [the complete Chromebook setup guide](docs/CODESPACES_CHROMEBOOK.md) for screenshots/steps and API-key safety. Each carousel generation uses OpenAI API usage for the script and generated slide images.
 
-```bash
-XAI_SPEND_BUDGET_USD=25
-XAI_SPEND_CAP_USD=40
-```
-
-Then open the repo in Claude Code or Codex and ask:
-
-```text
-generate a video about a tired founder who clones himself to finish work
-```
-
-```text
-generate a carousel about how to season a cast iron pan
-```
-
-```text
-generate a 3-clip promo video for a local bakery
-```
-
-Or run the saved revenge-arc example directly:
-
-```bash
-BROWSER_OVERRIDE=false node code/cli/video.js "bullied orange serum revenge cafeteria drama" \
-  --template anthropomorphic-fruit-revenge-drama \
-  --md example/fruit-revenge-arc-api-portrait/fruit-revenge-arc-api-portrait.md
-```
 
 ## How It Works
 
-1. **You describe** what you want in plain English
-2. **The agent researches** the format and finds or creates a reusable template
-3. **Grok generates** images and video clips from the template's prompt contract
-4. **The pipeline stitches** clips, adds captions, and saves all artifacts
-5. **You approve** and the agent queues the asset for scheduled posting
+**Carousel dashboard:** you describe a topic, OpenAI creates the structured script and slide prompts, OpenAI Images generates the visual slides, and the renderer adds overlays and saves an HTML preview. Review and download before publishing.
+
+**Video CLI:** the existing video pipeline remains a separate workflow. It uses Grok/xAI for image and video generation, then stitches clips and adds captions. It has not yet been converted to the OpenAI browser dashboard.
 
 For video work, the agent can scaffold a saved compilation markdown and `asset-manifest.json` from the selected template before rendering. That makes formats like fruit drama reusable without hardcoding fruit-specific logic into the renderer.
 

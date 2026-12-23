@@ -5,7 +5,7 @@
   "description": "AI-powered carousel and video content generation for TikTok, Instagram, and X",
   "main": "code/cli/carousel.js",
   "scripts": {
-    "start": "node code/cli/carousel.js",
+    "start": "node code/web/server.js",
     "auth:setup": ".venv/bin/python setup.py",
     "auth:posting": ".venv/bin/python setup.py",
     "auth:posting:instagram": ".venv/bin/python setup.py --instagram",
@@ -42,7 +42,9 @@
     "docker:x:evening": "docker compose run --rm --no-deps autopost node code/posting/run-x-slot.js evening",
     "docker:tiktok:morning": "docker compose run --rm --no-deps autopost node code/posting/run-tiktok-slot.js morning",
     "docker:tiktok:evening": "docker compose run --rm --no-deps autopost node code/posting/run-tiktok-slot.js evening",
-    "test:openai:image": "node code/test-openai-image.js"
+    "test:openai:image": "node code/test-openai-image.js",
+    "start:cli": "node code/cli/carousel.js",
+    "carousel:templates": "node code/cli/carousel.js --list-templates"
   },
   "dependencies": {
     "axios": "^1.13.4",

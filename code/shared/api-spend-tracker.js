@@ -9,6 +9,23 @@ const USD_NANOS = 1_000_000_000;
 
 // Pricing snapshot verified against the embedded pricing payload on
 // https://docs.x.ai/developers/models on 2026-03-30.
+const OPENAI_IMAGE_PRICING = {
+  verifiedAt: '2026-12-23',
+  sourceUrl: 'https://developers.openai.com/api/docs/pricing',
+  imageModels: {
+    'gpt-image-2.6-flare': {
+      inputTextUsdPerMillionTokens: 5,
+      inputImageUsdPerMillionTokens: 8,
+      outputImageUsdPerMillionTokens: 30,
+    },
+    'gpt-image-2.6-sunburst': {
+      inputTextUsdPerMillionTokens: 5,
+      inputImageUsdPerMillionTokens: 8,
+      outputImageUsdPerMillionTokens: 30,
+    },
+  },
+};
+
 const XAI_PRICING = {
   verifiedAt: '2026-03-30',
   sourceUrl: 'https://docs.x.ai/developers/models',
@@ -108,6 +125,10 @@ function makeEmptySummary() {
         verified_at: XAI_PRICING.verifiedAt,
         source_url: XAI_PRICING.sourceUrl,
       },
+      openai: {
+        verified_at: OPENAI_IMAGE_PRICING.verifiedAt,
+        source_url: OPENAI_IMAGE_PRICING.sourceUrl,
+      },
     },
     totals: {
       lifetime_usd: 0,
@@ -116,6 +137,7 @@ function makeEmptySummary() {
     },
     providers: {
       xai: makeEmptyProviderSummary(),
+      openai: makeEmptyProviderSummary(),
     },
   };
 }
@@ -260,6 +282,7 @@ export function readApiSpendSummary() {
     ...summary,
     config: {
       xai: xaiConfig,
+      openai: getConfigForProvider('openai'),
     },
   };
 }
@@ -326,6 +349,32 @@ export function recordApiSpend({
   printSpendLine(provider, config.scope, currentScopedUsd, config.budgetUsd, config.capUsd);
 
   return event;
+}
+
+export function estimateOpenAIImageCost({ model, usage = {} } = {}) {
+  const normalizedModel = String(model || '').trim();
+  const pricing = OPENAI_IMAGE_PRICING.imageModels[normalizedModel]
+    || OPENAI_IMAGE_PRICING.imageModels[normalizedModel.split('-2026-')[0]]
+    || null;
+  if (!pricing) {
+    return null;
+  }
+
+  const inputDetails = usage.input_tokens_details || {};
+  const outputDetails = usage.output_tokens_details || {};
+  const inputTokens = Number(usage.input_tokens) || 0;
+  const outputTokens = Number(usage.output_tokens) || 0;
+  const imageInputTokens = Number(inputDetails.image_tokens) || 0;
+  const textInputTokens = Number(inputDetails.text_tokens)
+    || Math.max(0, inputTokens - imageInputTokens);
+  const imageOutputTokens = Number(outputDetails.image_tokens)
+    || outputTokens;
+
+  return roundUsd(
+    (textInputTokens / 1_000_000) * pricing.inputTextUsdPerMillionTokens
+    + (imageInputTokens / 1_000_000) * pricing.inputImageUsdPerMillionTokens
+    + (imageOutputTokens / 1_000_000) * pricing.outputImageUsdPerMillionTokens
+  );
 }
 
 export function estimateXaiImageCost({

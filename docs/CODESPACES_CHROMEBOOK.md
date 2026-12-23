@@ -33,7 +33,7 @@ node --version
 npm --version
 python3 --version
 ffmpeg -version
-node code/cli/video.js --list-templates
+npm run carousel:templates
 ```
 
 The repository's dependencies are installed in the Codespace. The Chromebook only needs a modern browser and internet access.

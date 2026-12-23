@@ -130,6 +130,21 @@ Important scope:
 - The existing video-generation path still depends on Grok/xAI for generated clips and certain video assets. An OpenAI image key does not replace the video provider.
 - GPT Image access may require organization verification in the OpenAI developer dashboard.
 
+## Browser Dashboard
+
+The project starts a browser-based carousel dashboard by default:
+
+```bash
+npm start
+```
+
+Open forwarded port `3000` in GitHub Codespaces. The dashboard uses:
+- OpenAI Responses API (`OPENAI_TEXT_MODEL`, default `gpt-6-luna`) to create a structured carousel content artifact.
+- OpenAI Images API (`OPENAI_IMAGE_MODEL`, default `gpt-image-2.6-flare`) to generate each slide image.
+- The existing Sharp renderer to add text overlays and save a preview.
+
+The app creates one image for each slide in the selected template. Use low or medium image quality while testing. The dashboard does not auto-publish content.
+
 ## Automated Posting Auth
 
 Posting automation uses platform cookies, not API tokens.

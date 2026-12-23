@@ -1,0 +1,39 @@
+{
+  "name": "II Content Engine (Chromebook / Codespaces)",
+  "build": {
+    "dockerfile": "../Dockerfile.generate",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspaces/ii-content-engine",
+  "overrideCommand": true,
+  "shutdownAction": "stopContainer",
+  "forwardPorts": [3000, 4173, 8080],
+  "portsAttributes": {
+    "3000": {
+      "label": "Content Engine web app",
+      "onAutoForward": "notify"
+    },
+    "4173": {
+      "label": "Frontend preview",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "Development preview",
+      "onAutoForward": "notify"
+    }
+  },
+  "containerEnv": {
+    "PLAYWRIGHT_BROWSERS_PATH": "/ms-playwright",
+    "CONTENT_GEN_PYTHON": "/usr/bin/python3",
+    "CONTENT_GEN_DISABLE_BROWSER_SANDBOX": "1"
+  },
+  "postCreateCommand": "npm ci && mkdir -p output auth cookies downloads research",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}

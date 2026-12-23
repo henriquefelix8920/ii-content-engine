@@ -25,6 +25,18 @@ const OPENAI_IMAGE_PRICING = {
   },
 };
 
+const OPENAI_TEXT_PRICING = {
+  verifiedAt: '2026-12-23',
+  sourceUrl: 'https://developers.openai.com/api/docs/pricing',
+  models: {
+    'gpt-6-luna': {
+      inputUsdPerMillionTokens: 0.1,
+      cachedInputUsdPerMillionTokens: 0.01,
+      outputUsdPerMillionTokens: 0.5,
+    },
+  },
+};
+
 // xAI pricing snapshot last checked against https://docs.x.ai/developers/models on 2026-03-30.
 const XAI_PRICING = {
   verifiedAt: '2026-03-30',
@@ -128,6 +140,10 @@ function makeEmptySummary() {
       openai: {
         verified_at: OPENAI_IMAGE_PRICING.verifiedAt,
         source_url: OPENAI_IMAGE_PRICING.sourceUrl,
+      },
+      openai_text: {
+        verified_at: OPENAI_TEXT_PRICING.verifiedAt,
+        source_url: OPENAI_TEXT_PRICING.sourceUrl,
       },
     },
     totals: {
@@ -349,6 +365,24 @@ export function recordApiSpend({
   printSpendLine(provider, config.scope, currentScopedUsd, config.budgetUsd, config.capUsd);
 
   return event;
+}
+
+export function estimateOpenAITextCost({ model, usage = {} } = {}) {
+  const pricing = OPENAI_TEXT_PRICING.models[String(model || '').trim()] || null;
+  if (!pricing) {
+    return null;
+  }
+
+  const inputTokens = Number(usage.input_tokens) || 0;
+  const outputTokens = Number(usage.output_tokens) || 0;
+  const cachedTokens = Math.min(inputTokens, usageCachedPromptTokens(usage));
+  const uncachedTokens = Math.max(0, inputTokens - cachedTokens);
+
+  return roundUsd(
+    (uncachedTokens / 1_000_000) * pricing.inputUsdPerMillionTokens
+    + (cachedTokens / 1_000_000) * pricing.cachedInputUsdPerMillionTokens
+    + (outputTokens / 1_000_000) * pricing.outputUsdPerMillionTokens
+  );
 }
 
 export function estimateOpenAIImageCost({ model, usage = {} } = {}) {

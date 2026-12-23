@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, setup/codespaces-chromebook]
   pull_request:
     branches: [dev, main]
   workflow_dispatch:
@@ -25,6 +25,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check modified JavaScript syntax
+        run: |
+          node --check code/shared/generate-image.js
+          node --check code/shared/api-spend-tracker.js
+          node --check code/carousel/generate-slideshow.js
+          node --check code/cli/api-spend-report.js
+          node --check code/test-openai-image.js
+          python3 -m json.tool .devcontainer/devcontainer.json > /dev/null
 
       - name: Create .env from example
         run: cp .env.example .env

@@ -25,7 +25,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 let runtimeConfig = {
   xaiApiKey: process.env.XAI_API_KEY || null,
-  imageModel: IMAGE_MODELS.grok
+  openaiApiKey: process.env.OPENAI_API_KEY || null,
+  imageModel: String(process.env.IMAGE_PROVIDER || '').toLowerCase() === 'openai'
+    ? IMAGE_MODELS.openai
+    : IMAGE_MODELS.grok
 };
 
 function readCarouselRegistry() {
@@ -75,7 +78,9 @@ function resolveCarouselSettings(options = {}, resolvedTemplate) {
 
 function parseArgs(args = process.argv.slice(2)) {
   const parsed = {
-    imageModel: IMAGE_MODELS.grok,
+    imageModel: String(process.env.IMAGE_PROVIDER || '').toLowerCase() === 'openai'
+      ? IMAGE_MODELS.openai
+      : IMAGE_MODELS.grok,
     template: null,
     slides: null,
     pairs: null,
@@ -84,10 +89,18 @@ function parseArgs(args = process.argv.slice(2)) {
     listTemplates: false,
   };
 
-  for (const arg of args) {
-    const lower = arg.toLowerCase();
+  for (let i = 0; i < args.length; i++) {
+    const lower = args[i].toLowerCase();
     if (lower === 'grok' || lower === '--grok') {
       parsed.imageModel = IMAGE_MODELS.grok;
+    } else if (lower === 'openai' || lower === '--openai') {
+      parsed.imageModel = IMAGE_MODELS.openai;
+    } else if (args[i] === '--image-model' && args[i + 1]) {
+      const provider = args[++i].toLowerCase();
+      if (![IMAGE_MODELS.grok, IMAGE_MODELS.openai].includes(provider)) {
+        throw new Error(`Unknown image provider "${provider}". Use "grok" or "openai".`);
+      }
+      parsed.imageModel = provider;
     }
   }
 
@@ -133,14 +146,19 @@ function sleep(ms) {
  * Validate configuration based on selected image model
  */
 function validateConfig(config) {
-  if (!config.xaiApiKey) {
+  if (config.imageModel === IMAGE_MODELS.openai) {
+    if (!config.openaiApiKey) {
+      throw new Error('OPENAI_API_KEY is required. Add it as a Codespaces secret or environment variable.');
+    }
+    console.log('OPENAI_API_KEY found.');
+  } else if (!config.xaiApiKey) {
     console.warn('XAI_API_KEY not found.');
     console.warn('Image generation will use Grok browser automation fallback if a saved web session is available.');
   } else {
     console.log('XAI_API_KEY found.');
   }
 
-  console.log(`Image model: ${config.imageModel.toUpperCase()}`);
+  console.log(`Image provider: ${config.imageModel.toUpperCase()}`);
 }
 
 /**
@@ -167,12 +185,13 @@ async function getSlideImage(slide, referenceImage = null) {
  */
 async function generateAIImage(prompt, options = {}) {
   if (options.referenceImage) {
-    console.log('  Generating IMAGE-TO-IMAGE with Grok...');
+    console.log(`  Generating IMAGE-TO-IMAGE with ${runtimeConfig.imageModel.toUpperCase()}...`);
   } else {
-    console.log('  Generating text-to-image with Grok...');
+    console.log(`  Generating text-to-image with ${runtimeConfig.imageModel.toUpperCase()}...`);
   }
   const tokens = {
-    xaiApiKey: runtimeConfig.xaiApiKey
+    xaiApiKey: runtimeConfig.xaiApiKey,
+    openaiApiKey: runtimeConfig.openaiApiKey
   };
   const imageUrl = await generateImage(tokens, prompt, { ...options, model: runtimeConfig.imageModel });
   const buffer = await downloadImage(imageUrl);
@@ -407,6 +426,7 @@ async function generateSlideshowV2(argv = process.argv.slice(2)) {
   const cliArgs = parseArgs(argv);
   const config = {
     xaiApiKey: process.env.XAI_API_KEY,
+    openaiApiKey: process.env.OPENAI_API_KEY,
     imageModel: cliArgs.imageModel
   };
   runtimeConfig = config;
@@ -424,7 +444,7 @@ async function generateSlideshowV2(argv = process.argv.slice(2)) {
 
   console.log('\n========================================');
   console.log('   Content Gen Carousel Renderer');
-  console.log('   artifact-driven + Grok-powered');
+  console.log(`   artifact-driven + ${cliArgs.imageModel.toUpperCase()}-powered`);
   console.log('========================================\n');
   console.log(`Carousel template: ${carouselSettings.templateId}`);
   console.log(`Expected slides: ${carouselSettings.slideCount}`);

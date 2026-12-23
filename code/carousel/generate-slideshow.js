@@ -597,7 +597,7 @@ async function generateSlideshowV2(argv = process.argv.slice(2)) {
   } catch (error) {
     console.error('\nERROR:', error.message);
     console.error(error.stack);
-    process.exit(1);
+    throw error;
   }
 }
 

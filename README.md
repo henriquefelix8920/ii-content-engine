@@ -20,7 +20,7 @@
 
 II Content Engine turns plain-English prompts into publish-ready videos and carousels for TikTok, Instagram, and X. Open the repo in [Claude Code](https://claude.ai) or [Codex](https://openai.com/codex), describe what you want, and the agent handles research, template selection, asset generation, captioning, and scheduled posting.
 
-Everything is **template-first** — your ideas become reusable formats, not throwaway prompts. Generation is powered by **Grok** (API key or browser session), so you can produce content with or without an xAI API key. Approved assets flow into a scheduling queue that posts on your behalf.
+Everything is **template-first** — your ideas become reusable formats, not throwaway prompts. The existing video pipeline and default image path use **Grok** (API key or browser session). The carousel renderer also has an **OpenAI Images API** provider for slide images. Approved assets flow into a scheduling queue that posts on your behalf.
 
 ## Example
 
@@ -116,6 +116,28 @@ The repo now also has a higher-level video workflow CLI for `prepare`, `render`,
 For continuity-sensitive story videos, the default chain is:
 
 `hero portrait -> reference sheet -> portrait scene-start frame -> clip -> stitched final`
+
+## OpenAI Image Provider (Carousels)
+
+The carousel renderer can use OpenAI for image generation and reference-image edits.
+
+Set `OPENAI_API_KEY` as a GitHub Codespaces secret, then configure:
+
+```bash
+IMAGE_PROVIDER=openai
+OPENAI_IMAGE_MODEL=gpt-image-2.6-flare
+OPENAI_IMAGE_QUALITY=medium
+```
+
+Test the connection with one billable image request:
+
+```bash
+npm run test:openai:image
+```
+
+Then render a carousel from a saved research artifact using `--image-model openai`. See [the installation guide](docs/INSTALLATION.md) for the full command and spend controls.
+
+Scope: OpenAI support here covers carousel slide images only. Carousel text/research still comes from saved artifacts, and generated video clips still use the existing Grok/xAI path.
 
 ## Auth Model
 

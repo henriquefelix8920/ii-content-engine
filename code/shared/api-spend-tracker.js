@@ -7,8 +7,7 @@ const EVENTS_PATH = path.join(TRACKING_DIR, 'api-spend-events.jsonl');
 const SUMMARY_PATH = path.join(TRACKING_DIR, 'api-spend-summary.json');
 const USD_NANOS = 1_000_000_000;
 
-// Pricing snapshot verified against the embedded pricing payload on
-// https://docs.x.ai/developers/models on 2026-03-30.
+// OpenAI GPT Image pricing snapshot checked against the current API pricing docs on 2026-12-23.
 const OPENAI_IMAGE_PRICING = {
   verifiedAt: '2026-12-23',
   sourceUrl: 'https://developers.openai.com/api/docs/pricing',
@@ -26,6 +25,7 @@ const OPENAI_IMAGE_PRICING = {
   },
 };
 
+// xAI pricing snapshot last checked against https://docs.x.ai/developers/models on 2026-03-30.
 const XAI_PRICING = {
   verifiedAt: '2026-03-30',
   sourceUrl: 'https://docs.x.ai/developers/models',

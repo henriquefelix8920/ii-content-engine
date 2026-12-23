@@ -35,8 +35,10 @@ function main() {
     return;
   }
 
-  const provider = summary.providers?.xai || {};
-  const config = summary.config?.xai || {};
+  const providers = [
+    { name: 'xAI', data: summary.providers?.xai || {}, config: summary.config?.xai || {} },
+    { name: 'OpenAI', data: summary.providers?.openai || {}, config: summary.config?.openai || {} },
+  ];
   const monthKey = new Date().toISOString().slice(0, 7);
   const dayKey = new Date().toISOString().slice(0, 10);
 
@@ -44,17 +46,20 @@ function main() {
   console.log(`Summary: ${summary.tracker_paths?.summary}`);
   console.log(`Events: ${summary.tracker_paths?.events}`);
   console.log('');
-  console.log(`xAI lifetime: ${formatUsd(provider.lifetime_usd)}`);
-  console.log(`xAI ${monthKey}: ${formatUsd(provider.by_month?.[monthKey]?.usd || 0)}`);
-  console.log(`xAI ${dayKey}: ${formatUsd(provider.by_day?.[dayKey]?.usd || 0)}`);
-  console.log(`Scope: ${config.scope || 'monthly'}`);
-  console.log(`Budget: ${config.budgetUsd == null ? 'unset' : formatUsd(config.budgetUsd)}`);
-  console.log(`Cap: ${config.capUsd == null ? 'unset' : formatUsd(config.capUsd)}`);
-  console.log('');
 
-  printBucket('By operation', provider.by_operation);
-  console.log('');
-  printBucket('By model', provider.by_model);
+  for (const provider of providers) {
+    console.log(`${provider.name} lifetime: ${formatUsd(provider.data.lifetime_usd)}`);
+    console.log(`${provider.name} ${monthKey}: ${formatUsd(provider.data.by_month?.[monthKey]?.usd || 0)}`);
+    console.log(`${provider.name} ${dayKey}: ${formatUsd(provider.data.by_day?.[dayKey]?.usd || 0)}`);
+    console.log(`Scope: ${provider.config.scope || 'monthly'}`);
+    console.log(`Budget: ${provider.config.budgetUsd == null ? 'unset' : formatUsd(provider.config.budgetUsd)}`);
+    console.log(`Cap: ${provider.config.capUsd == null ? 'unset' : formatUsd(provider.config.capUsd)}`);
+    console.log('');
+    printBucket(`${provider.name} by operation`, provider.data.by_operation);
+    console.log('');
+    printBucket(`${provider.name} by model`, provider.data.by_model);
+    console.log('');
+  }
 }
 
 main();

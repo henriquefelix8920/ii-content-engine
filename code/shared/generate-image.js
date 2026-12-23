@@ -461,9 +461,15 @@ async function generateImageWithOpenAI(apiKey, prompt, options = {}) {
     body: JSON.stringify(body),
   });
 
-  const data = await response.json().catch(async () => ({
-    error: { message: await response.text().catch(() => 'Unknown OpenAI API error') },
-  }));
+  const responseText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    throw new Error(
+      `OpenAI Images API returned non-JSON (HTTP ${response.status}): ${responseText.slice(0, 500)}`
+    );
+  }
 
   if (!response.ok) {
     const message = data?.error?.message || JSON.stringify(data);
